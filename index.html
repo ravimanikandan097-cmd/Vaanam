@@ -1,0 +1,53 @@
+<script>
+
+function setMessage(text) {
+  document.getElementById("message").value = text;
+  document.getElementById("message").focus();
+}
+
+async function sendMessage(event) {
+  event.preventDefault();
+
+  const input = document.getElementById("message");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  const button = document.querySelector(".send");
+
+  button.disabled = true;
+  button.textContent = "…";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "API request failed");
+    }
+
+    alert("Vaanam AI:\n\n" + data.reply);
+
+  } catch (error) {
+
+    alert(
+      "Vaanam AI Error:\n\n" +
+      error.message
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "↑";
+  }
+}
+
+</script>
